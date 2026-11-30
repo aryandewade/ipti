@@ -709,11 +709,20 @@ async function loadDynamicPrograms() {
     if (data.success && Array.isArray(data.data) && data.data.length > 0) {
       window._loadedPrograms = data.data;
       renderPublicPrograms(data.data);
+      renderFooterPrograms(data.data);
       populateCourseDropdowns(data.data);
     }
   } catch (e) {
     console.warn('Using static programs fallback:', e);
   }
+}
+
+function renderFooterPrograms(programs) {
+  const listEl = document.getElementById('footerProgramsList');
+  if (!listEl || !Array.isArray(programs)) return;
+  listEl.innerHTML = programs
+    .map(p => `<li><a href="#programs">${escapeHtmlApp(p.title)}</a></li>`)
+    .join('');
 }
 
 function renderPublicCategoryTabs(categories) {

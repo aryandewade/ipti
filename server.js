@@ -2801,29 +2801,28 @@ app.get('/api/candidates/export/csv', (req, res) => {
 // 1. Learner Login (Public with Rate Limiting)
 app.post('/api/learner/login', authRateLimiter, (req, res) => {
   try {
-    const studentId = req.body.studentId || req.body.loginId || req.body.username || req.body.email;
+    const studentId = req.body.studentId || req.body.loginId || req.body.username;
     const password = req.body.password;
 
     if (!studentId || !password) {
-      return res.status(400).json({ success: false, error: 'Student ID / Email and password are required' });
+      return res.status(400).json({ success: false, error: 'Student ID and password are required' });
     }
 
     const list = readCandidates();
     const cleanId = studentId.trim();
 
     const candidateIndex = list.findIndex(c =>
-      (c.studentId && c.studentId.toUpperCase() === cleanId.toUpperCase()) ||
-      (c.email && c.email.toLowerCase() === cleanId.toLowerCase())
+      (c.studentId && c.studentId.toUpperCase() === cleanId.toUpperCase())
     );
 
     if (candidateIndex === -1) {
-      return res.status(401).json({ success: false, error: 'No enrolled student record found for this Student ID or Email.' });
+      return res.status(401).json({ success: false, error: 'No enrolled student record found for this Student ID.' });
     }
 
     const candidate = list[candidateIndex];
     const currentPass = candidate.password || 'ipti@123';
     if (!verifyPassword(password.trim(), currentPass)) {
-      return res.status(401).json({ success: false, error: 'Incorrect password. Default initial password is ipti@123' });
+      return res.status(401).json({ success: false, error: 'Incorrect password. Please check your password and try again.' });
     }
 
     // Transparently upgrade legacy plaintext password to secure scrypt hash on successful login

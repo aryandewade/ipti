@@ -39,15 +39,15 @@
 
       <div class="login-info-banner">
         <i class="fa-solid fa-shield-halved" style="color: #059669;"></i>
-        <span>Sign in with your assigned <strong>Student ID</strong> or registered email address.</span>
+        <span>Sign in with your assigned <strong>Student ID</strong>.</span>
       </div>
 
       <form id="learnerLoginForm" class="login-form">
         <div class="form-group">
-          <label for="learnerInputId">Student ID or Email Address</label>
+          <label for="learnerInputId">Student ID</label>
           <div class="input-with-icon">
             <i class="fa-solid fa-id-card"></i>
-            <input type="text" id="learnerInputId" placeholder="e.g. IPTI-2026-STU-01 or student@example.com" required
+            <input type="text" id="learnerInputId" placeholder="e.g. IPTI-2026-STU-01" required
               autocomplete="username">
           </div>
         </div>
@@ -55,11 +55,10 @@
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label for="learnerInputPass" style="margin-bottom: 0;">Password</label>
-            <span style="font-size: 0.72rem; color: #059669; font-weight: 700;">Default: ipti@123</span>
           </div>
           <div class="input-with-icon password-wrap">
             <i class="fa-solid fa-lock"></i>
-            <input type="password" id="learnerInputPass" placeholder="Enter password (default: ipti@123)" required
+            <input type="password" id="learnerInputPass" placeholder="Enter your password" required
               autocomplete="current-password">
             <button type="button" class="btn-toggle-pass" id="togglePassBtn" title="Show/Hide password">
               <i class="fa-solid fa-eye"></i>
@@ -124,9 +123,8 @@
       <div class="security-banner-content">
         <i class="fa-solid fa-triangle-exclamation"></i>
         <div>
-          <strong>Initial Default Password in Use (ipti@123)</strong>
-          <p>For your account security and to protect your academic records, please change your password just like on
-            corporate portals.</p>
+          <strong>Initial Password in Use</strong>
+          <p>For your account security and to protect your academic records, please update your password to a personal password.</p>
         </div>
       </div>
       <button id="bannerChangePassBtn" class="btn-security-action">
