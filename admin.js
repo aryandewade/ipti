@@ -876,17 +876,17 @@ function renderAdminPrograms(programs) {
         </div>
 
         ${p.syllabusUrl ? `
-        <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; background: #ecfdf5; border: 1px solid rgba(5,150,105,0.25); border-radius: 6px; padding: 6px 10px;">
-          <span style="font-size: 0.74rem; font-weight: 700; color: #065f46; display: inline-flex; align-items: center; gap: 5px;">
-            <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i>
-            ${escapeHtml(p.syllabusFilename || 'Syllabus Attached')}
-          </span>
-          <a href="${window.iptiResolveUrl ? window.iptiResolveUrl(p.syllabusUrl) : p.syllabusUrl}" target="_blank" download style="font-size: 0.74rem; font-weight: 700; color: #059669; text-decoration: none;">
+        <div class="admin-prog-syllabus">
+          <div class="admin-prog-syllabus-name" title="${escapeHtml(p.syllabusFilename || 'Syllabus Attached')}">
+            <i class="fa-solid fa-file-pdf" style="color: #dc2626; flex-shrink: 0;"></i>
+            <span>${escapeHtml(p.syllabusFilename || 'Syllabus Attached')}</span>
+          </div>
+          <a href="${window.iptiResolveUrl ? window.iptiResolveUrl(p.syllabusUrl) : p.syllabusUrl}" target="_blank" download class="admin-prog-syllabus-dl">
             <i class="fa-solid fa-download"></i> Download
           </a>
         </div>
         ` : `
-        <div style="margin-top: 10px; font-size: 0.72rem; color: var(--text-muted); font-style: italic;">
+        <div class="admin-prog-syllabus-empty">
           No syllabus uploaded yet
         </div>
         `}
