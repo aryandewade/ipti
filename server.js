@@ -502,8 +502,6 @@ function writePrograms(programs) {
 }
 
 const defaultCategories = [
-  { id: 'cat_automation', slug: 'automation', name: 'Automation & Robotics', isDefault: true },
-  { id: 'cat_embedded', slug: 'embedded', name: 'Embedded & IoT', isDefault: true },
   { id: 'cat_mechanical', slug: 'mechanical', name: 'Mechanical CAD/CAM', isDefault: true },
   { id: 'cat_software', slug: 'software', name: 'Software & AI', isDefault: true }
 ];
