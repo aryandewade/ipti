@@ -173,6 +173,15 @@ const CertificateModel = mongoose.models.Certificate || mongoose.model('Certific
 const ProgramModel = mongoose.models.Program || mongoose.model('Program', programSchema);
 const CategoryModel = mongoose.models.Category || mongoose.model('Category', categorySchema);
 
+// 6. Uploaded Syllabus File Schema (Persists uploaded PDFs/Docs across ephemeral deployments)
+const syllabusFileSchema = new mongoose.Schema({
+  filename: { type: String, required: true, unique: true, index: true },
+  originalName: { type: String, default: '' },
+  contentType: { type: String, default: 'application/pdf' },
+  dataBase64: { type: String, required: true }
+}, { collection: 'syllabus_files', timestamps: true });
+const SyllabusFileModel = mongoose.models.SyllabusFile || mongoose.model('SyllabusFile', syllabusFileSchema);
+
 async function initDatabase() {
   if (!MONGODB_URI) {
     console.log('[Database Mode] Local persistent JSON files (data/) active.');
@@ -501,10 +510,7 @@ function writePrograms(programs) {
   }
 }
 
-const defaultCategories = [
-  { id: 'cat_mechanical', slug: 'mechanical', name: 'Mechanical CAD/CAM', isDefault: true },
-  { id: 'cat_software', slug: 'software', name: 'Software & AI', isDefault: true }
-];
+const defaultCategories = [];
 
 if (!fs.existsSync(categoriesFile)) {
   fs.writeFileSync(categoriesFile, JSON.stringify(defaultCategories, null, 2), 'utf-8');
@@ -514,10 +520,10 @@ function readCategories() {
   try {
     const raw = fs.readFileSync(categoriesFile, 'utf-8');
     const parsed = JSON.parse(raw || '[]');
-    return parsed.length > 0 ? parsed : defaultCategories;
+    return Array.isArray(parsed) ? parsed.map(c => ({ ...c, isDefault: false })) : [];
   } catch (err) {
     console.error('Error reading categories database:', err);
-    return defaultCategories;
+    return [];
   }
 }
 
@@ -962,6 +968,63 @@ app.use((req, res, next) => {
     return res.status(403).json({ success: false, error: 'Access forbidden: Protected system resource' });
   }
   next();
+});
+
+// Persistent Syllabus File Serving (Disk + MongoDB fallback + attachment download support)
+function getSyllabusMimeType(filename) {
+  const ext = path.extname(filename || '').toLowerCase();
+  if (ext === '.pdf') return 'application/pdf';
+  if (ext === '.doc') return 'application/msword';
+  if (ext === '.docx') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  return 'application/octet-stream';
+}
+
+app.get('/uploads/syllabus/:filename', async (req, res, next) => {
+  try {
+    const safeFile = path.basename(req.params.filename || '');
+    if (!safeFile) return res.status(404).json({ success: false, error: 'Syllabus file not found.' });
+
+    const candidatePaths = [
+      path.join(syllabusDir, safeFile),
+      path.join(bundledUploadsDir, 'syllabus', safeFile)
+    ];
+
+    let fileBuffer = null;
+    for (const p of candidatePaths) {
+      if (fs.existsSync(p) && fs.statSync(p).isFile()) {
+        fileBuffer = fs.readFileSync(p);
+        break;
+      }
+    }
+
+    if (!fileBuffer && isMongoConnected) {
+      const record = await SyllabusFileModel.findOne({ filename: safeFile }).lean();
+      if (record && record.dataBase64) {
+        fileBuffer = Buffer.from(record.dataBase64, 'base64');
+        try {
+          if (!fs.existsSync(syllabusDir)) fs.mkdirSync(syllabusDir, { recursive: true });
+          fs.writeFileSync(path.join(syllabusDir, safeFile), fileBuffer);
+        } catch (cacheErr) {
+          console.warn('Could not cache restored syllabus locally:', cacheErr.message);
+        }
+      }
+    }
+
+    if (!fileBuffer) {
+      return res.status(404).json({ success: false, error: 'Syllabus file not found.' });
+    }
+
+    const mimeType = getSyllabusMimeType(safeFile);
+    res.setHeader('Content-Type', mimeType);
+    if (req.query.download === '1' || req.query.download === 'true') {
+      res.setHeader('Content-Disposition', `attachment; filename="${safeFile.replace(/"/g, '')}"`);
+    } else {
+      res.setHeader('Content-Disposition', `inline; filename="${safeFile.replace(/"/g, '')}"`);
+    }
+    return res.send(fileBuffer);
+  } catch (err) {
+    return next(err);
+  }
 });
 
 // Safe Static Asset Serving (whitelist /assets, /uploads and safe public files, ignoring dotfiles)
@@ -1643,7 +1706,7 @@ app.get('/api/programs/:id', (req, res) => {
 });
 
 // 2.5. Upload Syllabus Document for Program (Admin Protected)
-app.post('/api/programs/upload-syllabus', requireAdmin, (req, res) => {
+app.post('/api/programs/upload-syllabus', requireAdmin, async (req, res) => {
   try {
     const { filename, fileData } = req.body;
     if (!filename || !fileData) {
@@ -1656,7 +1719,25 @@ app.post('/api/programs/upload-syllabus', requireAdmin, (req, res) => {
     const filePath = path.join(syllabusDir, safeName);
 
     const base64Data = fileData.replace(/^data:[^;]+;base64,/, '');
+    if (!fs.existsSync(syllabusDir)) fs.mkdirSync(syllabusDir, { recursive: true });
     fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
+
+    if (isMongoConnected) {
+      try {
+        await SyllabusFileModel.findOneAndUpdate(
+          { filename: safeName },
+          {
+            filename: safeName,
+            originalName: filename,
+            contentType: getSyllabusMimeType(safeName),
+            dataBase64: base64Data
+          },
+          { upsert: true, new: true }
+        );
+      } catch (dbErr) {
+        console.warn('Warning: could not persist syllabus in MongoDB:', dbErr.message);
+      }
+    }
 
     const publicUrl = `/uploads/syllabus/${safeName}`;
     res.json({

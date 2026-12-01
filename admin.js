@@ -881,7 +881,7 @@ function renderAdminPrograms(programs) {
             <i class="fa-solid fa-file-pdf" style="color: #dc2626; flex-shrink: 0;"></i>
             <span>${escapeHtml(p.syllabusFilename || 'Syllabus Attached')}</span>
           </div>
-          <a href="${window.iptiResolveUrl ? window.iptiResolveUrl(p.syllabusUrl) : p.syllabusUrl}" target="_blank" download class="admin-prog-syllabus-dl">
+          <a href="${(window.iptiResolveUrl ? window.iptiResolveUrl(p.syllabusUrl) : p.syllabusUrl)}${p.syllabusUrl.includes('?') ? '&' : '?'}download=1" target="_blank" rel="noopener" download class="admin-prog-syllabus-dl">
             <i class="fa-solid fa-download"></i> Download
           </a>
         </div>
@@ -1046,10 +1046,7 @@ function renderCategoryManagerList() {
         <strong style="font-size: 0.86rem; color: var(--primary);">${escapeHtml(cat.name)}</strong>
         <span style="font-size: 0.72rem; color: var(--text-muted); margin-left: 8px; font-family: var(--font-mono);">${escapeHtml(cat.slug)}</span>
       </div>
-      ${cat.isDefault
-        ? '<span style="font-size: 0.72rem; color: var(--text-dim); font-weight: 600;">Default</span>'
-        : `<button type="button" class="action-icon-btn delete" onclick="deleteTrainingCategory('${escapeHtml(cat.id)}', '${escapeHtml(cat.name)}')" title="Remove category"><i class="fa-solid fa-trash-can"></i></button>`
-      }
+      <button type="button" class="action-icon-btn delete" onclick="deleteTrainingCategory('${escapeHtml(cat.id)}', '${escapeHtml(cat.name)}')" title="Remove category"><i class="fa-solid fa-trash-can"></i></button>
     </div>
   `).join('');
 }
