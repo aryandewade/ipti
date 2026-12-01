@@ -201,7 +201,9 @@ async function fetchStats() {
 
       if (statTotalEl) statTotalEl.innerText = s.total || 0;
       if (statTodayEl) statTodayEl.innerText = s.today || 0;
-      if (statProgramsEl) statProgramsEl.innerText = Object.keys(s.coursesBreakdown || {}).length || 6;
+      if (statProgramsEl && Array.isArray(allProgramsCache) && allProgramsCache.length > 0) {
+        statProgramsEl.innerText = allProgramsCache.length;
+      }
       if (statInterestedEl) statInterestedEl.innerText = s.interested || 0;
       if (statConvertedEl) statConvertedEl.innerText = s.converted || 0;
       if (statNotInterestedEl) statNotInterestedEl.innerText = s.notInterested || 0;

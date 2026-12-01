@@ -1573,15 +1573,6 @@ td {
 #certModal.open, #certPreviewModal.open {
   display: flex !important;
 }
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-#certModal.open, #certPreviewModal.open {
-  display: flex !important;
-}
 
 /* Printable Academic Diploma Sheet */
 .diploma-sheet {
