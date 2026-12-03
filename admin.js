@@ -827,6 +827,17 @@ async function fetchPrograms() {
       if (statPrograms) statPrograms.innerText = data.data.length;
       renderAdminPrograms(data.data);
       fetchCategories();
+
+      const certProgSelect = document.getElementById('certFormProgram');
+      if (certProgSelect && data.data.length > 0) {
+        const curVal = certProgSelect.value;
+        certProgSelect.innerHTML = data.data
+          .map(p => `<option value="${escapeHtml(p.title)}">${escapeHtml(p.title)}</option>`)
+          .join('');
+        if (curVal && data.data.some(p => p.title === curVal)) {
+          certProgSelect.value = curVal;
+        }
+      }
     } else {
       if (grid) grid.innerHTML = '<p style="color: var(--text-muted);">No programs configured.</p>';
     }
@@ -1510,7 +1521,7 @@ function renderCertificatesTable(list) {
 
         <td>
           <div style="display: flex; flex-direction: column;">
-            <span style="font-weight: 700; color: var(--text-main); font-size: 0.88rem;">${escapeHtml(cert.grade || 'Certified')}</span>
+            <span style="font-family: var(--font-mono); font-weight: 750; color: var(--primary); font-size: 0.86rem;">Ref: ${escapeHtml(cert.referenceId || 'Pending')}</span>
             <span style="font-size: 0.74rem; color: var(--text-muted);">${dateFormatted}</span>
           </div>
         </td>
@@ -1587,6 +1598,52 @@ function initCertificateManagement() {
     sidInput.style.cursor = locked ? 'not-allowed' : '';
   }
 
+  const MAX_CERT_DESC_WORDS = typeof window.IPTI_CERT_MAX_WORDS === 'number' ? window.IPTI_CERT_MAX_WORDS : 65;
+
+  function countDescWords(text) {
+    const clean = String(text || '').trim();
+    return clean ? clean.split(/\s+/).filter(Boolean).length : 0;
+  }
+
+  function updateCertDescCounter() {
+    const descEl = document.getElementById('certFormDescription');
+    const counterEl = document.getElementById('certDescWordCount');
+    if (!descEl || !counterEl) return 0;
+    const words = countDescWords(descEl.value);
+    counterEl.innerText = `${words} / ${MAX_CERT_DESC_WORDS} words`;
+    if (words > MAX_CERT_DESC_WORDS) {
+      counterEl.style.color = '#dc2626';
+      descEl.style.borderColor = '#dc2626';
+    } else {
+      counterEl.style.color = words >= MAX_CERT_DESC_WORDS - 8 ? '#d97706' : 'var(--text-muted)';
+      descEl.style.borderColor = 'var(--border-medium)';
+    }
+    return words;
+  }
+
+  function getCertDefaultTemplate(programName) {
+    if (typeof window.buildDefaultCertDescription === 'function') {
+      return window.buildDefaultCertDescription(programName);
+    }
+    const prog = programName || 'Professional Training Program';
+    return `Has completed the required coursework and training in ${prog}. Conducted by the Institute of Professional Training & Innovation (IPTI). This Certificate confirms intensive practical training and project-based learning in ${prog}. This achievement demonstrates commitment and professionalism in the field of ${prog}.`;
+  }
+
+  const descTextarea = document.getElementById('certFormDescription');
+  const fillTemplateBtn = document.getElementById('fillCertDescTemplateBtn');
+  if (descTextarea) {
+    descTextarea.addEventListener('input', updateCertDescCounter);
+  }
+  if (fillTemplateBtn) {
+    fillTemplateBtn.addEventListener('click', () => {
+      const progVal = document.getElementById('certFormProgram')?.value || 'Professional Training Program';
+      if (descTextarea) {
+        descTextarea.value = getCertDefaultTemplate(progVal);
+        updateCertDescCounter();
+      }
+    });
+  }
+
   function openModal(isEdit = false) {
     if (modal) {
       modal.classList.add('open');
@@ -1597,7 +1654,12 @@ function initCertificateManagement() {
         document.getElementById('certFormInternalId').value = '';
         document.getElementById('certModalHeading').innerText = 'Issue New Student Certificate';
         document.getElementById('certFormDate').value = new Date().toISOString().slice(0, 10);
+        const refInput = document.getElementById('certFormReferenceId');
+        if (refInput) refInput.value = 'Auto-generated 10-digit ID';
+        const progVal = document.getElementById('certFormProgram')?.value || '';
+        if (descTextarea) descTextarea.value = getCertDefaultTemplate(progVal);
       }
+      updateCertDescCounter();
     }
   }
 
@@ -1627,6 +1689,13 @@ function initCertificateManagement() {
 
       const certInternalId = document.getElementById('certFormInternalId').value;
       const isEdit = Boolean(certInternalId);
+      const descriptionVal = document.getElementById('certFormDescription').value.trim();
+      const wordCount = countDescWords(descriptionVal);
+
+      if (wordCount > MAX_CERT_DESC_WORDS) {
+        alert(`Certificate paragraph must not exceed ${MAX_CERT_DESC_WORDS} words (currently ${wordCount} words). Please shorten it.`);
+        return;
+      }
 
       const payload = {
         studentName: document.getElementById('certFormName').value.trim(),
@@ -1634,8 +1703,8 @@ function initCertificateManagement() {
         studentPhone: document.getElementById('certFormPhone').value.trim(),
         program: document.getElementById('certFormProgram').value,
         issueDate: document.getElementById('certFormDate').value,
-        grade: document.getElementById('certFormGrade').value.trim(),
-        notes: document.getElementById('certFormNotes').value.trim()
+        description: descriptionVal,
+        notes: descriptionVal
       };
       if (!isEdit) {
         payload.studentId = document.getElementById('certFormStudentId').value.trim();
@@ -1699,15 +1768,12 @@ function initCertificateManagement() {
 
   window.previewCertificate = function(id) {
     const cert = allCertificatesCache.find(c => c.id === id);
-    if (!cert || !previewModal) return;
+    const previewContainer = document.getElementById('diplomaPrintArea');
+    if (!cert || !previewModal || !previewContainer) return;
 
-    document.getElementById('prevStudentName').innerText = cert.studentName;
-    document.getElementById('prevProgramName').innerText = cert.program;
-    document.getElementById('prevGradeBadge').innerText = `Awarded with ${cert.grade || 'Distinction'}`;
-    document.getElementById('prevCertId').innerText = `Student ID: ${cert.studentId}`;
-    document.getElementById('prevIssueDate').innerText = new Date(cert.issueDate || cert.createdAt).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'long', year: 'numeric'
-    });
+    if (typeof window.renderOfficialCertificateHTML === 'function') {
+      previewContainer.innerHTML = window.renderOfficialCertificateHTML(cert);
+    }
 
     previewModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1722,11 +1788,22 @@ function initCertificateManagement() {
     document.getElementById('certFormName').value = cert.studentName || '';
     document.getElementById('certFormEmail').value = cert.studentEmail || '';
     document.getElementById('certFormPhone').value = cert.studentPhone || '';
-    document.getElementById('certFormProgram').value = cert.program || '';
+    const progSelect = document.getElementById('certFormProgram');
+    if (progSelect && cert.program) {
+      const hasOpt = Array.from(progSelect.options).some(opt => opt.value === cert.program);
+      if (!hasOpt) {
+        const opt = document.createElement('option');
+        opt.value = cert.program;
+        opt.textContent = cert.program;
+        progSelect.appendChild(opt);
+      }
+      progSelect.value = cert.program;
+    }
     document.getElementById('certFormDate').value = (cert.issueDate || '').slice(0, 10);
-    document.getElementById('certFormGrade').value = cert.grade || '';
+    const refInput = document.getElementById('certFormReferenceId');
+    if (refInput) refInput.value = cert.referenceId || 'Auto-generated 10-digit ID';
     document.getElementById('certFormStudentId').value = cert.studentId || '';
-    document.getElementById('certFormNotes').value = cert.notes || '';
+    document.getElementById('certFormDescription').value = cert.description || cert.notes || getCertDefaultTemplate(cert.program);
 
     openModal(true);
   };
@@ -2141,9 +2218,22 @@ function initCandidateManagement() {
       document.getElementById('certFormName').value = cand.fullName;
       document.getElementById('certFormEmail').value = cand.email;
       document.getElementById('certFormPhone').value = cand.phone;
-      document.getElementById('certFormProgram').value = cand.program;
+
+      const progSelect = document.getElementById('certFormProgram');
+      if (progSelect && cand.program) {
+        const hasOpt = Array.from(progSelect.options).some(opt => opt.value === cand.program);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = cand.program;
+          opt.textContent = cand.program;
+          progSelect.appendChild(opt);
+        }
+        progSelect.value = cand.program;
+      }
+
       document.getElementById('certFormDate').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('certFormGrade').value = 'Distinction (Grade A+ • 95%)';
+      const refInput = document.getElementById('certFormReferenceId');
+      if (refInput) refInput.value = 'Auto-generated 10-digit ID';
       const sidInput = document.getElementById('certFormStudentId');
       if (sidInput) {
         sidInput.value = cand.studentId || '';
@@ -2154,7 +2244,14 @@ function initCandidateManagement() {
         sidInput.style.color = hasSid ? '#475569' : '';
         sidInput.style.cursor = hasSid ? 'not-allowed' : '';
       }
-      document.getElementById('certFormNotes').value = `Successfully completed ${cand.program}.`;
+      const descInput = document.getElementById('certFormDescription');
+      if (descInput) {
+        const defaultText = typeof window.buildDefaultCertDescription === 'function'
+          ? window.buildDefaultCertDescription(cand.program)
+          : `Has completed the required coursework and training in ${cand.program}. Conducted by IPTI, confirming practical training and project-based learning.`;
+        descInput.value = defaultText;
+        descInput.dispatchEvent(new Event('input'));
+      }
 
       certModal.classList.add('open');
       document.body.style.overflow = 'hidden';

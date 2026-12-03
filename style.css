@@ -254,10 +254,12 @@ body {
 
 .brand-logo-img {
   display: block;
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   aspect-ratio: 1 / 1;
   object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
   border-radius: 50%;
   border: 2px solid var(--accent-gold);
   background: #ffffff;

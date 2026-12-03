@@ -1,0 +1,163 @@
+/* ==========================================================================
+   IPTI SHARED OFFICIAL CERTIFICATE RENDERER
+   Used across Verify (/verify), Learner (/learner), and Admin (/admin)
+   ========================================================================== */
+
+(function (global) {
+  function escCertHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatCertDate(rawDate) {
+    if (!rawDate) return new Date().toLocaleDateString('en-GB');
+    const d = new Date(rawDate);
+    if (isNaN(d.getTime())) return String(rawDate);
+    return d.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
+
+  function buildFallbackRefId(cert) {
+    if (cert && cert.referenceId && /^\d{10}$/.test(String(cert.referenceId).trim())) {
+      return String(cert.referenceId).trim();
+    }
+    const seedStr = String((cert && (cert.studentId || cert.id || cert.studentName)) || 'IPTI2026');
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const num = (Math.abs(h) % 9000000000) + 1000000000;
+    return String(num).slice(0, 10);
+  }
+
+  function buildDefaultDescription(programName) {
+    const prog = programName || 'Professional Training Program';
+    return `Has completed the required coursework and training in ${prog}. Conducted by the Institute of Professional Training & Innovation (IPTI). This Certificate confirms intensive practical training and project-based learning in ${prog}. This achievement demonstrates commitment and professionalism in the field of ${prog}.`;
+  }
+
+  function renderOfficialCertificateHTML(certData) {
+    const cert = certData || {};
+    const studentName = cert.studentName || cert.fullName || 'Student Name';
+    const program = cert.program || 'Professional Training Program';
+    const studentId = cert.studentId || 'IPTI-2026-STU-01';
+    const referenceId = buildFallbackRefId(cert);
+    const issueDateFormatted = formatCertDate(cert.issueDate || cert.createdAt);
+    const descriptionText = (cert.description && String(cert.description).trim())
+      || (cert.notes && String(cert.notes).trim())
+      || buildDefaultDescription(program);
+
+    return `
+      <div class="official-cert-sheet" id="officialCertSheet">
+        <div class="official-cert-ribbon top" aria-hidden="true"></div>
+
+        <div class="official-cert-inner">
+          <div class="official-cert-inner-frame" aria-hidden="true"></div>
+
+          <!-- Center Faint Emblem Watermark -->
+          <div class="official-cert-watermark" aria-hidden="true">
+            <img src="/assets/ipti-logo-transparent.png" alt="">
+          </div>
+
+          <!-- Four Stepped Academic Corner Ornaments -->
+          <svg class="official-cert-corner tl" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M2 58 V2 H58" fill="none" stroke="#C5A059" stroke-width="2"/>
+            <path d="M8 50 V8 H50" fill="none" stroke="#0F4332" stroke-width="1" stroke-opacity="0.5"/>
+            <path d="M2 16 H16 V2" fill="none" stroke="#C5A059" stroke-width="1.3"/>
+            <polygon points="10,2 14,6 10,10 6,6" fill="#C5A059" fill-opacity="0.75"/>
+          </svg>
+          <svg class="official-cert-corner tr" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M2 58 V2 H58" fill="none" stroke="#C5A059" stroke-width="2"/>
+            <path d="M8 50 V8 H50" fill="none" stroke="#0F4332" stroke-width="1" stroke-opacity="0.5"/>
+            <path d="M2 16 H16 V2" fill="none" stroke="#C5A059" stroke-width="1.3"/>
+            <polygon points="10,2 14,6 10,10 6,6" fill="#C5A059" fill-opacity="0.75"/>
+          </svg>
+          <svg class="official-cert-corner bl" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M2 58 V2 H58" fill="none" stroke="#C5A059" stroke-width="2"/>
+            <path d="M8 50 V8 H50" fill="none" stroke="#0F4332" stroke-width="1" stroke-opacity="0.5"/>
+            <path d="M2 16 H16 V2" fill="none" stroke="#C5A059" stroke-width="1.3"/>
+            <polygon points="10,2 14,6 10,10 6,6" fill="#C5A059" fill-opacity="0.75"/>
+          </svg>
+          <svg class="official-cert-corner br" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M2 58 V2 H58" fill="none" stroke="#C5A059" stroke-width="2"/>
+            <path d="M8 50 V8 H50" fill="none" stroke="#0F4332" stroke-width="1" stroke-opacity="0.5"/>
+            <path d="M2 16 H16 V2" fill="none" stroke="#C5A059" stroke-width="1.3"/>
+            <polygon points="10,2 14,6 10,10 6,6" fill="#C5A059" fill-opacity="0.75"/>
+          </svg>
+
+          <div class="official-cert-header">
+            <div class="official-cert-logo-circle">
+              <img src="/assets/ipti-logo-transparent.png" alt="IPTI Official Crest" class="official-cert-logo-img">
+            </div>
+            <p class="official-cert-inst-name">Institute of Professional Training &amp; Innovation</p>
+          </div>
+
+          <div class="official-cert-middle">
+            <h1 class="official-cert-title">Certificate of Completion</h1>
+            <h2 class="official-cert-program">${escCertHtml(program)}</h2>
+            <p class="official-cert-lead">This is to Certify that</p>
+            <div class="official-cert-student-name">${escCertHtml(studentName)}</div>
+            <div class="official-cert-name-rule"></div>
+            <p class="official-cert-desc">${escCertHtml(descriptionText)}</p>
+          </div>
+
+          <div class="official-cert-bottom">
+            <div class="official-cert-meta-row">
+              <div class="official-cert-meta-item meta-left">
+                <span>Date of Issuance:</span>
+                <strong>${escCertHtml(issueDateFormatted)}</strong>
+              </div>
+              <div class="official-cert-meta-item meta-center">
+                <span>Reference ID:</span>
+                <strong class="mono">${escCertHtml(referenceId)}</strong>
+              </div>
+              <div class="official-cert-meta-item meta-right">
+                <span>Student ID:</span>
+                <strong class="mono">${escCertHtml(studentId)}</strong>
+              </div>
+            </div>
+
+            <div class="official-cert-footer">
+              <div class="official-cert-footer-left">
+                <div class="official-cert-verified-pill">
+                  <img src="/assets/ipti-logo-transparent.png" alt="IPTI Seal">
+                  <div class="official-cert-verified-text">
+                    <strong>IPTI ACCREDITED</strong>
+                    <span>VERIFIED TRAINING</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="official-cert-footer-center">
+                <div class="official-cert-seal">
+                  <i class="fa-solid fa-certificate"></i>
+                  <span>OFFICIAL SEAL</span>
+                </div>
+              </div>
+
+              <div class="official-cert-footer-right">
+                <div class="official-cert-sign-script">IPTI Academic Council</div>
+                <div class="official-cert-sign-line">Program Administrator</div>
+                <div class="official-cert-sign-role">Institute of Professional Training &amp; Innovation</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="official-cert-ribbon bottom" aria-hidden="true"></div>
+      </div>
+    `;
+  }
+
+  global.IPTI_CERT_MAX_WORDS = 65;
+  global.buildDefaultCertDescription = buildDefaultDescription;
+  global.renderOfficialCertificateHTML = renderOfficialCertificateHTML;
+})(window);

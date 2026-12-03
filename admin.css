@@ -1724,3 +1724,40 @@ td {
   font-weight: 700;
   color: var(--text-dim);
 }
+
+/* Print Official A4 Landscape Certificate from Admin Preview */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 6mm;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #diplomaPrintArea,
+  #diplomaPrintArea * {
+    visibility: visible;
+  }
+
+  #diplomaPrintArea {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}

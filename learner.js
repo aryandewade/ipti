@@ -55,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLearnerAuth();
   initChangePasswordModal();
   initDiplomaModal();
+  initReceiptModal();
   initProfileManagementModal();
 });
 
@@ -311,8 +312,8 @@ function renderDashboard(student, certificate) {
             <td><strong style="color: #059669;">₹${amt.toLocaleString('en-IN')}</strong></td>
             <td><span class="status-pill-badge paid" style="font-size: 0.68rem; padding: 2px 7px;">Verified</span></td>
             <td>
-              <button class="receipt-btn" onclick="simulateDownloadReceipt('${escapeHtml(item.receiptNo || `REC-${idx}`)}', ${amt})">
-                <i class="fa-solid fa-download"></i> Receipt
+              <button class="receipt-btn" onclick="openReceiptModal(${idx})">
+                <i class="fa-solid fa-print"></i> Receipt
               </button>
             </td>
           </tr>
@@ -357,8 +358,8 @@ function renderCertificateArea(student, certificate) {
     // Official Certificate is Issued & Ready
     const issueDate = certificate ? new Date(certificate.issueDate).toLocaleDateString('en-IN', {
       day: '2-digit', month: 'long', year: 'numeric'
-    }) : '18 February 2026';
-    const grade = certificate ? certificate.grade : 'Distinction (Grade A+ • 96%)';
+    }) : 'Confirmed';
+    const refId = (certificate && certificate.referenceId) ? certificate.referenceId : 'Verified';
 
     container.innerHTML = `
       <div class="cert-showcase-box">
@@ -370,14 +371,14 @@ function renderCertificateArea(student, certificate) {
         
         <div class="cert-meta-tags">
           <span class="cert-meta-tag"><i class="fa-solid fa-id-badge"></i> ${escapeHtml(studentId)}</span>
-          <span class="cert-meta-tag"><i class="fa-solid fa-medal"></i> ${escapeHtml(grade)}</span>
+          <span class="cert-meta-tag"><i class="fa-solid fa-hashtag"></i> Ref: ${escapeHtml(refId)}</span>
           <span class="cert-meta-tag"><i class="fa-solid fa-calendar-check"></i> ${issueDate}</span>
         </div>
 
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
           <button type="button" class="btn-diploma-view" onclick="openLearnerDiplomaModal()">
             <i class="fa-solid fa-graduation-cap"></i>
-            <span>View & Download Official Digital Diploma</span>
+            <span>View & Download Official Certificate</span>
           </button>
           <a href="/verify?id=${encodeURIComponent(studentId)}" target="_blank" class="btn-diploma-view" style="background: #ffffff; color: var(--primary); border: 1.5px solid rgba(15, 67, 50, 0.25); text-decoration: none;">
             <i class="fa-solid fa-shield-halved" style="color: var(--accent-gold);"></i>
@@ -519,6 +520,20 @@ function initChangePasswordModal() {
 /* --------------------------------------------------------------------------
    04. DIGITAL CERTIFICATE DIPLOMA PREVIEW & PRINT
    -------------------------------------------------------------------------- */
+function setLearnerPrintPageRule(mode) {
+  let styleEl = document.getElementById('learnerDynamicPrintPage');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'learnerDynamicPrintPage';
+    document.head.appendChild(styleEl);
+  }
+  if (mode === 'receipt') {
+    styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+  } else {
+    styleEl.textContent = '@page { size: A4 landscape; margin: 6mm; }';
+  }
+}
+
 function initDiplomaModal() {
   const modal = document.getElementById('learnerDiplomaModal');
   const closeBtn = document.getElementById('closeDiplomaModalBtn');
@@ -533,42 +548,126 @@ function initDiplomaModal() {
 
   if (printBtn) {
     printBtn.addEventListener('click', () => {
+      setLearnerPrintPageRule('certificate');
+      document.body.classList.remove('printing-receipt');
+      document.body.classList.add('printing-diploma');
       window.print();
     });
   }
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing-receipt', 'printing-diploma');
+  });
 }
 
 window.openLearnerDiplomaModal = function() {
   const modal = document.getElementById('learnerDiplomaModal');
-  if (!modal || !currentStudentData) return;
+  const container = document.getElementById('diplomaPrintArea');
+  if (!modal || !currentStudentData || !container) return;
 
   const s = currentStudentData;
-  const c = currentCertificateData;
+  const c = currentCertificateData || {};
 
-  const modalName = document.getElementById('modalStudentName');
-  const modalProg = document.getElementById('modalProgramName');
-  const modalGrade = document.getElementById('modalGradeBadge');
-  const modalCertId = document.getElementById('modalCertId');
-  const modalDate = document.getElementById('modalIssueDate');
+  const certPayload = {
+    id: c.id || s.id,
+    studentId: c.studentId || s.studentId,
+    referenceId: c.referenceId || '',
+    studentName: c.studentName || s.fullName,
+    program: c.program || s.program,
+    issueDate: c.issueDate || s.admissionDate,
+    description: c.description || c.notes || ''
+  };
 
-  if (modalName) modalName.innerText = s.fullName || 'Rahul V. Sharma';
-  if (modalProg) modalProg.innerText = s.program || 'Industrial Automation & Robotics (PLC/SCADA)';
-  if (modalGrade) modalGrade.innerText = `Awarded with ${c ? c.grade : 'Distinction (Grade A+ • 96%)'}`;
-  if (modalCertId) modalCertId.innerText = `Student ID: ${s.studentId || (c && c.studentId) || 'IPTI-2026-STU-01'}`;
-
-  const issueDateStr = c ? new Date(c.issueDate).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'long', year: 'numeric'
-  }) : '18 February 2026';
-  if (modalDate) modalDate.innerText = issueDateStr;
+  if (typeof window.renderOfficialCertificateHTML === 'function') {
+    container.innerHTML = window.renderOfficialCertificateHTML(certPayload);
+  }
 
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
 };
 
-// Receipt Download Simulation
+function initReceiptModal() {
+  const modal = document.getElementById('learnerReceiptModal');
+  const closeBtn = document.getElementById('closeReceiptModalBtn');
+  const printBtn = document.getElementById('printReceiptBtn');
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (modal) modal.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  }
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  if (printBtn) {
+    printBtn.addEventListener('click', () => {
+      setLearnerPrintPageRule('receipt');
+      document.body.classList.remove('printing-diploma');
+      document.body.classList.add('printing-receipt');
+      window.print();
+    });
+  }
+}
+
+window.openReceiptModal = function(paymentIndex) {
+  const modal = document.getElementById('learnerReceiptModal');
+  if (!modal || !currentStudentData) return;
+
+  const s = currentStudentData;
+  const history = Array.isArray(s.paymentHistory) ? s.paymentHistory : [];
+  const item = history[paymentIndex] || {};
+
+  const receiptNo = item.receiptNo || `REC-2026-${100 + Number(paymentIndex || 0)}`;
+  const dateStr = item.date
+    ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const method = item.method || 'Online Banking';
+  const amount = Number(item.amount) || 0;
+  const totalFee = Number(s.totalFees) || 0;
+  const paidFee = Number(s.paidFees) || 0;
+  const balanceFee = Math.max(0, totalFee - paidFee);
+
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = val;
+  };
+
+  setTxt('recReceiptNo', receiptNo);
+  setTxt('recDate', dateStr);
+  setTxt('recMethod', method);
+  setTxt('recStudentName', s.fullName || '--');
+  setTxt('recStudentId', s.studentId || '--');
+  setTxt('recProgram', s.program || '--');
+  setTxt('recBatch', s.batch || 'Morning Cohort');
+  setTxt('recProgramLine', s.program || 'Training Program');
+  setTxt('recMethodLine', method);
+  setTxt('recAmount', `₹${amount.toLocaleString('en-IN')}`);
+  setTxt('recAmountTotal', `₹${amount.toLocaleString('en-IN')}`);
+  setTxt('recTotalFee', `₹${totalFee.toLocaleString('en-IN')}`);
+  setTxt('recPaidToDate', `₹${paidFee.toLocaleString('en-IN')}`);
+  setTxt('recBalanceDue', `₹${balanceFee.toLocaleString('en-IN')}`);
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+};
+
 window.simulateDownloadReceipt = function(receiptNo, amount) {
-  alert(`Official Receipt: ${receiptNo}\nAmount Paid: ₹${Number(amount).toLocaleString('en-IN')}\nStatus: Verified\nInstitution: IPTI\n\nOfficial PDF receipt opened in print dialog.`);
-  window.print();
+  if (currentStudentData && Array.isArray(currentStudentData.paymentHistory)) {
+    const idx = currentStudentData.paymentHistory.findIndex(p => p.receiptNo === receiptNo);
+    if (idx !== -1) {
+      window.openReceiptModal(idx);
+      return;
+    }
+  }
+  window.openReceiptModal(0);
 };
 
 /* --------------------------------------------------------------------------

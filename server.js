@@ -122,17 +122,17 @@ const candidateSchema = new mongoose.Schema({
 const certificateSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
   studentId: { type: String, required: true, unique: true, index: true },
+  referenceId: { type: String, default: '', index: true },
   studentName: { type: String, required: true },
   studentEmail: { type: String, required: true, index: true },
   studentPhone: { type: String, default: '' },
   program: { type: String, required: true },
   issueDate: { type: String, required: true },
-  grade: { type: String, default: 'Grade A+' },
+  description: { type: String, default: '' },
   standard: { type: String, default: 'IPTI Certified Standard' },
   status: { type: String, default: 'Verified' },
   notes: { type: String, default: '' },
   verified: { type: Boolean, default: true },
-  score: { type: Number, default: 95 },
   issuedBy: { type: String, default: 'IPTI Academic Council' },
   downloadUrl: { type: String, default: '' },
   createdAt: { type: String, default: () => new Date().toISOString() }
@@ -540,60 +540,113 @@ function writeCategories(categories) {
   }
 }
 
+const MAX_CERT_DESC_WORDS = 65;
+
+function countCertWords(text) {
+  const cleaned = String(text || '').trim();
+  if (!cleaned) return 0;
+  return cleaned.split(/\s+/).filter(Boolean).length;
+}
+
+function buildDefaultCertDescription(programName) {
+  const prog = String(programName || 'Professional Training Program').trim();
+  return `Has completed the required coursework and training in ${prog}. Conducted by the Institute of Professional Training & Innovation (IPTI). This Certificate confirms intensive practical training and project-based learning in ${prog}. This achievement demonstrates commitment and professionalism in the field of ${prog}.`;
+}
+
+function generateDeterministic10DigitRef(cert) {
+  const seed = `${cert.studentId || ''}:${cert.id || ''}:${cert.studentName || ''}`;
+  const hex = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 12);
+  const num = (parseInt(hex, 16) % 9000000000) + 1000000000;
+  return String(num);
+}
+
+function generateUniqueReferenceId(existingCerts = []) {
+  const used = new Set(
+    existingCerts
+      .map(c => String(c.referenceId || '').trim())
+      .filter(Boolean)
+  );
+  for (let i = 0; i < 50; i++) {
+    const candidate = String(crypto.randomInt(1000000000, 10000000000));
+    if (!used.has(candidate)) return candidate;
+  }
+  return String(Date.now()).slice(-10).padStart(10, '9');
+}
+
+function normalizeCertificateRecord(cert) {
+  if (!cert || typeof cert !== 'object') return cert;
+  const { grade, score, ...rest } = cert;
+  const referenceId = /^\d{10}$/.test(String(rest.referenceId || '').trim())
+    ? String(rest.referenceId).trim()
+    : generateDeterministic10DigitRef(rest);
+  const description = (rest.description && String(rest.description).trim())
+    || (rest.notes && String(rest.notes).trim())
+    || buildDefaultCertDescription(rest.program);
+  return {
+    ...rest,
+    referenceId,
+    description
+  };
+}
+
 const defaultCertificates = [
   {
     id: "cert_1795427001042_a1b2",
     studentId: "IPTI-2026-STU-01",
+    referenceId: "9028862091",
     studentName: "Rahul V. Sharma",
     studentEmail: "rahul.sharma@example.com",
     studentPhone: "+91 98230 45671",
     program: "Industrial Automation & Robotics (PLC/SCADA)",
-    grade: "Distinction (Grade A+ • 96%)",
     issueDate: "2026-02-18",
     standard: "Government Recognized Standard",
     status: "Verified",
+    description: "Has completed the required coursework and training in Industrial Automation & Robotics (PLC/SCADA). Conducted by the Institute of Professional Training & Innovation (IPTI). This Certificate confirms 120+ hours of hands-on PLC/SCADA benchwork and Automated Sorting Line capstone.",
     notes: "Completed 120+ hours of physical PLC/SCADA benchwork and Automated Sorting Line capstone.",
     createdAt: "2026-02-18T10:00:00.000Z"
   },
   {
     id: "cert_1795427001120_e5f6",
     studentId: "IPTI-2026-STU-03",
+    referenceId: "9028862093",
     studentName: "Amitesh Kulkarni",
     studentEmail: "amitesh.k@example.com",
     studentPhone: "+91 97640 88219",
     program: "CAD / CAM & Mechanical Product Design",
-    grade: "Distinction (Grade A+ • 94%)",
     issueDate: "2026-03-02",
     standard: "Government Recognized Standard",
     status: "Verified",
+    description: "Has completed the required coursework and training in CAD / CAM & Mechanical Product Design. Conducted by IPTI, covering parametric solid modeling, GD&T engineering drawings, and 5-axis CNC CAM toolpath capstone projects.",
     notes: "Completed Automotive Transmission casing parametric design with GD&T and 5-axis CAM.",
     createdAt: "2026-03-02T09:15:00.000Z"
   },
   {
     id: "cert_1795427001205_g7h8",
     studentId: "IPTI-2026-STU-04",
+    referenceId: "9028862094",
     studentName: "Neha S. Patil",
     studentEmail: "neha.patil@example.com",
     studentPhone: "+91 98901 23456",
     program: "AI, Machine Learning & Vision Systems",
-    grade: "Distinction (Grade A+ • 97%)",
     issueDate: "2026-03-10",
     standard: "Government Recognized Standard",
     status: "Verified",
+    description: "Has completed the required coursework and training in AI, Machine Learning & Vision Systems. Conducted by IPTI, demonstrating practical proficiency in deep learning, computer vision, and TensorRT production deployment pipelines.",
     notes: "Delivered production-grade defect detection vision pipeline using TensorRT.",
     createdAt: "2026-03-10T14:20:00.000Z"
   },
   {
     id: "cert_1795520768441_fzz1",
     studentId: "IPTI-2026-STU-05",
+    referenceId: "9028862095",
     studentName: "Vikram S. Joshi",
     studentEmail: "vikram.joshi@example.com",
     studentPhone: "+91 92729 02182",
     program: "AI, Machine Learning & Vision Systems",
-    grade: "Distinction (Grade A+ • 95%)",
     issueDate: "2026-11-24",
     standard: "Government Recognized Standard",
     status: "Verified",
+    description: "Has completed the required coursework and training in AI, Machine Learning & Vision Systems. Conducted by IPTI, successfully delivering an Automated Quality Inspection computer vision capstone project.",
     notes: "Successfully completed AI, Machine Learning & Vision Systems. Capstone: Computer Vision Automated Quality Inspection.",
     createdAt: "2026-11-24T11:46:08.440Z"
   }
@@ -603,14 +656,14 @@ function readCertificates() {
   try {
     if (!fs.existsSync(certificatesFile)) {
       writeCertificates(defaultCertificates);
-      return defaultCertificates;
+      return defaultCertificates.map(normalizeCertificateRecord);
     }
     const raw = fs.readFileSync(certificatesFile, 'utf-8');
     const parsed = JSON.parse(raw || '[]');
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map(normalizeCertificateRecord) : [];
   } catch (err) {
     console.error('Error reading certificates database:', err);
-    return defaultCertificates;
+    return defaultCertificates.map(normalizeCertificateRecord);
   }
 }
 
@@ -2010,6 +2063,7 @@ app.get('/api/certificates', requireAdmin, (req, res) => {
       list = list.filter(c => 
         (c.studentName && c.studentName.toLowerCase().includes(q)) ||
         (c.studentId && c.studentId.toLowerCase().includes(q)) ||
+        (c.referenceId && c.referenceId.toLowerCase().includes(q)) ||
         (c.studentEmail && c.studentEmail.toLowerCase().includes(q)) ||
         (c.program && c.program.toLowerCase().includes(q))
       );
@@ -2128,14 +2182,15 @@ app.get('/api/certificates/verify/:query', (req, res) => {
         certificate: {
           id: matchedCert.id,
           studentId: matchedCert.studentId,
+          referenceId: matchedCert.referenceId,
           studentName: matchedCert.studentName,
           studentEmail: matchedCert.studentEmail || studentCandidate.email,
           program: matchedCert.program,
-          grade: matchedCert.grade || 'Distinction (Grade A+)',
           issueDate: matchedCert.issueDate,
           standard: matchedCert.standard || 'IPTI Certified Center of Excellence',
           status: matchedCert.status || 'Verified',
-          notes: matchedCert.notes || '',
+          description: matchedCert.description || matchedCert.notes || buildDefaultCertDescription(matchedCert.program),
+          notes: matchedCert.notes || matchedCert.description || '',
           projectTitle: studentCandidate.projectTitle || matchedCert.projectTitle || '',
           learningMode: studentCandidate.learningMode || 'Classroom & Hands-on Practical Training',
           batch: studentCandidate.batch || '',
@@ -2159,14 +2214,15 @@ app.get('/api/certificates/verify/:query', (req, res) => {
         certificate: {
           id: matchedCert.id,
           studentId: matchedCert.studentId,
+          referenceId: matchedCert.referenceId,
           studentName: matchedCert.studentName,
           studentEmail: matchedCert.studentEmail || '',
           program: matchedCert.program,
-          grade: matchedCert.grade || 'Distinction (Grade A+)',
           issueDate: matchedCert.issueDate,
           standard: matchedCert.standard || 'IPTI Certified Center of Excellence',
           status: matchedCert.status || 'Verified',
-          notes: matchedCert.notes || '',
+          description: matchedCert.description || matchedCert.notes || buildDefaultCertDescription(matchedCert.program),
+          notes: matchedCert.notes || matchedCert.description || '',
           projectTitle: matchedCert.projectTitle || '',
           learningMode: 'Classroom & Hands-on Practical Training',
           batch: '',
@@ -2193,10 +2249,20 @@ app.get('/api/certificates/verify/:query', (req, res) => {
 // 4. Issue New Certificate (Admin protected)
 app.post('/api/certificates', requireAdmin, (req, res) => {
   try {
-    const { studentId, studentName, studentEmail, studentPhone, program, grade, issueDate, standard, notes } = req.body;
+    const { studentId, studentName, studentEmail, studentPhone, program, issueDate, standard, description, notes } = req.body;
     if (!studentName || !program) {
       return res.status(400).json({ success: false, error: 'Student name and program are required' });
     }
+
+    const rawDescription = description !== undefined ? String(description).trim() : (notes ? String(notes).trim() : '');
+    const wordCount = countCertWords(rawDescription);
+    if (wordCount > MAX_CERT_DESC_WORDS) {
+      return res.status(400).json({
+        success: false,
+        error: `Certificate paragraph must not exceed ${MAX_CERT_DESC_WORDS} words (currently ${wordCount} words).`
+      });
+    }
+    const finalDescription = rawDescription || buildDefaultCertDescription(program);
 
     const certs = readCertificates();
     const candidates = readCandidates();
@@ -2237,18 +2303,21 @@ app.post('/api/certificates', requireAdmin, (req, res) => {
       });
     }
 
+    const referenceId = generateUniqueReferenceId(certs);
+
     const newCert = {
       id: `cert_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       studentId: resolvedStudentId,
+      referenceId,
       studentName: studentName.trim(),
       studentEmail: studentEmail ? studentEmail.trim() : '',
       studentPhone: studentPhone ? studentPhone.trim() : '',
       program: program.trim(),
-      grade: grade ? grade.trim() : 'Distinction (Grade A+)',
       issueDate: issueDate || timestamp.slice(0, 10),
       standard: standard ? standard.trim() : 'IPTI Certified Standard',
       status: 'Verified',
-      notes: notes ? notes.trim() : '',
+      description: finalDescription,
+      notes: finalDescription,
       createdAt: timestamp
     };
 
@@ -2280,7 +2349,7 @@ app.put('/api/certificates/:id', requireAdmin, (req, res) => {
       return res.status(404).json({ success: false, error: 'Certificate not found' });
     }
 
-    const { studentId, studentName, studentEmail, studentPhone, program, grade, issueDate, standard, status, notes } = req.body;
+    const { studentId, studentName, studentEmail, studentPhone, program, issueDate, standard, status, description, notes } = req.body;
     const cert = list[index];
 
     if (studentId !== undefined && String(studentId).trim().toUpperCase() !== String(cert.studentId || '').toUpperCase()) {
@@ -2290,15 +2359,34 @@ app.put('/api/certificates/:id', requireAdmin, (req, res) => {
       });
     }
 
+    if (description !== undefined) {
+      const cleanDesc = String(description).trim();
+      const wordCount = countCertWords(cleanDesc);
+      if (wordCount > MAX_CERT_DESC_WORDS) {
+        return res.status(400).json({
+          success: false,
+          error: `Certificate paragraph must not exceed ${MAX_CERT_DESC_WORDS} words (currently ${wordCount} words).`
+        });
+      }
+      cert.description = cleanDesc || buildDefaultCertDescription(program || cert.program);
+      cert.notes = cert.description;
+    } else if (notes !== undefined) {
+      const cleanNotes = String(notes).trim();
+      cert.notes = cleanNotes;
+      if (cleanNotes) cert.description = cleanNotes;
+    }
+
     if (studentName) cert.studentName = studentName.trim();
     if (studentEmail !== undefined) cert.studentEmail = studentEmail.trim();
     if (studentPhone !== undefined) cert.studentPhone = studentPhone.trim();
     if (program) cert.program = program.trim();
-    if (grade) cert.grade = grade.trim();
     if (issueDate) cert.issueDate = issueDate;
     if (standard) cert.standard = standard.trim();
     if (status) cert.status = status.trim();
-    if (notes !== undefined) cert.notes = notes.trim();
+
+    if (!/^\d{10}$/.test(String(cert.referenceId || '').trim())) {
+      cert.referenceId = generateUniqueReferenceId(list);
+    }
 
     cert.updatedAt = new Date().toISOString();
     list[index] = cert;

@@ -114,88 +114,17 @@ document.addEventListener('DOMContentLoaded', () => {
    * 1. Render Officially Verified Certificate (Clean, Unified & Non-Redundant)
    */
   function renderVerifiedCertificate(cert) {
-    const formattedIssueDate = cert.issueDate ? new Date(cert.issueDate).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }) : 'Confirmed';
-
     const verificationUrl = `${window.location.origin}/verify?id=${encodeURIComponent(cert.studentId)}`;
+    const certHtml = typeof window.renderOfficialCertificateHTML === 'function'
+      ? window.renderOfficialCertificateHTML(cert)
+      : '';
 
     resultContainer.innerHTML = `
       <div class="verified-result-card" id="verifiedPrintCard">
 
-        <!-- Single Clean Digital Credential Certificate -->
+        <!-- Unified Official A4 Landscape Certificate -->
         <div class="credential-cert-body">
-          <div class="credential-cert-frame">
-            
-            <!-- Institute Header -->
-            <div class="cert-header-center">
-              <img src="assets/ipti-logo.jpg" alt="IPTI Crest" class="cert-crest-img">
-              <h3 class="cert-inst-name">INSTITUTE OF PROFESSIONAL TRAINING &amp; INNOVATION</h3>
-              <p class="cert-inst-meta">IPTI Certified • Center of Excellence</p>
-            </div>
-
-            <!-- Conferral Lead -->
-            <div class="cert-lead-text">THIS IS TO OFFICIALLY CERTIFY THAT</div>
-
-            <!-- Student Name (Shown Once, Large & Authoritative) -->
-            <h1 class="cert-student-name">${escapeHtml(cert.studentName)}</h1>
-
-            <!-- Program Lead -->
-            <p class="cert-prog-lead">has successfully completed all practical assessments and industrial capstone requirements for</p>
-
-            <!-- Program Title -->
-            <div class="cert-program-title">${escapeHtml(cert.program)}</div>
-
-            <!-- Grade Awarded -->
-            <div class="cert-grade-badge">
-              <i class="fa-solid fa-medal"></i>
-              <span>${escapeHtml(cert.grade || 'Awarded with Distinction')}</span>
-            </div>
-
-            ${cert.notes ? `
-            <div class="cert-notes-box">
-              <strong>Registry Endorsement:</strong> ${escapeHtml(cert.notes)}
-            </div>
-            ` : ''}
-
-            <!-- Essential Metadata 2-Column Strip -->
-            <div class="cert-meta-strip">
-              <div class="meta-strip-item">
-                <span class="m-lbl">STUDENT ID</span>
-                <span class="m-val mono">${escapeHtml(cert.studentId)}</span>
-              </div>
-              <div class="meta-strip-item">
-                <span class="m-lbl">CONFERRAL DATE</span>
-                <span class="m-val">${escapeHtml(formattedIssueDate)}</span>
-              </div>
-            </div>
-
-            <!-- Signatory Footer -->
-            <div class="cert-sign-footer">
-              <div class="sign-block left">
-                <div class="sign-name">IPTI Academic Council</div>
-                <div class="sign-role">Academic Director, IPTI</div>
-              </div>
-
-              <div class="seal-block center">
-                <div class="official-seal-stamp">
-                  <i class="fa-solid fa-certificate"></i>
-                  <span>IPTI ACCREDITED</span>
-                  <small>OFFICIAL SEAL</small>
-                </div>
-              </div>
-
-              <div class="sign-block right">
-                <div class="registry-verified-tag">
-                  <i class="fa-solid fa-circle-check"></i> Verified Authentic
-                </div>
-                <div class="sign-role">IPTI Central Academic Registry</div>
-              </div>
-            </div>
-
-          </div>
+          ${certHtml}
         </div>
 
         <!-- Action Toolbar -->

@@ -1412,8 +1412,11 @@ body {
 
 /* Diploma Preview Modal */
 .diploma-modal-card {
-  max-width: 820px;
+  max-width: 1020px;
+  width: 100%;
   padding: 24px;
+  max-height: 94vh;
+  overflow-y: auto;
 }
 
 .diploma-modal-top {
@@ -1576,6 +1579,236 @@ body {
   color: #647d72;
 }
 
+/* Official Printable Fee Receipt Modal & Sheet */
+.receipt-modal-card {
+  max-width: 720px;
+  width: 100%;
+  padding: 24px 28px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.receipt-sheet {
+  background: #ffffff;
+  border: 1.5px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  padding: 28px 30px;
+  color: var(--text-main);
+}
+
+.receipt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--primary);
+  margin-bottom: 18px;
+}
+
+.receipt-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.receipt-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-gold);
+  object-fit: contain;
+  background: #ffffff;
+  padding: 2px;
+}
+
+.receipt-inst-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.receipt-inst-sub {
+  margin: 2px 0 4px 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.receipt-doc-label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+}
+
+.receipt-status-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: #ecfdf5;
+  border: 1.5px solid #10b981;
+  color: #059669;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.receipt-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.receipt-meta-item span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt-meta-item strong {
+  font-size: 0.88rem;
+  color: var(--primary);
+  font-family: var(--font-mono);
+}
+
+.receipt-student-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+}
+
+.receipt-info-cell .rec-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.receipt-info-cell strong {
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+}
+
+.receipt-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.receipt-paid-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.receipt-summary {
+  max-width: 320px;
+  margin-left: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  background: var(--bg-canvas);
+  margin-bottom: 22px;
+}
+
+.receipt-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.receipt-summary-row.highlight {
+  border-bottom: 1px solid var(--border-medium);
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.receipt-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-medium);
+}
+
+.receipt-footer-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  max-width: 380px;
+  line-height: 1.45;
+}
+
+.receipt-sign-box {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.receipt-sign-line {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary);
+  padding-top: 6px;
+  border-top: 1.5px solid var(--primary);
+}
+
+.receipt-sign-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
 /* Print Styles (Single-Page Guarantee) */
 @media print {
   @page {
@@ -1594,18 +1827,37 @@ body {
     visibility: hidden;
   }
 
-  #diplomaPrintArea,
-  #diplomaPrintArea * {
+  body:not(.printing-receipt) #diplomaPrintArea,
+  body:not(.printing-receipt) #diplomaPrintArea * {
     visibility: visible;
   }
 
-  #diplomaPrintArea {
+  body:not(.printing-receipt) #diplomaPrintArea {
     position: fixed;
     left: 0;
     top: 0;
     width: 100%;
     margin: 0;
-    padding: 20px;
+    padding: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  body.printing-receipt #receiptPrintArea,
+  body.printing-receipt #receiptPrintArea * {
+    visibility: visible;
+  }
+
+  body.printing-receipt #receiptPrintArea {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    border: 1.5px solid #cbd5e1;
     box-shadow: none;
     box-sizing: border-box;
     page-break-inside: avoid !important;
