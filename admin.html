@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IPTI Admin Portal | Admissions & Enquiry CRM</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="/assets/ipti-favicon.png">
 
   <!-- Google Fonts & FontAwesome -->
@@ -15,8 +16,8 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-  <link rel="stylesheet" href="/admin.css">
-  <link rel="stylesheet" href="/certificate.css">
+  <link rel="stylesheet" href="/admin.css?v=20261204">
+  <link rel="stylesheet" href="/certificate.css?v=20261204">
 </head>
 
 <body>
@@ -992,7 +993,9 @@
             style="color: var(--accent-gold);"></i> Official A4 Certificate Preview</span>
         <div style="display: flex; gap: 10px;">
           <button type="button" id="printCertBtn" class="btn-csv-export"
-            style="padding: 6px 16px; font-size: 0.82rem;"><i class="fa-solid fa-print"></i> Print / PDF</button>
+            style="padding: 6px 16px; font-size: 0.82rem;"><i class="fa-solid fa-file-arrow-down"></i> Download PDF</button>
+          <button type="button" id="nativePrintCertBtn" class="btn-refresh"
+            style="padding: 6px 14px; font-size: 0.82rem;"><i class="fa-solid fa-print"></i> Print</button>
           <button class="detail-modal-close" id="closeCertPreviewBtn"
             style="position: static; font-size: 1.5rem;">&times;</button>
         </div>
@@ -1313,9 +1316,9 @@
     </div>
   </div>
 
-  <script src="/config.js"></script>
-  <script src="/certificate.js"></script>
-  <script src="/admin.js"></script>
+  <script src="/config.js?v=20261204"></script>
+  <script src="/certificate.js?v=20261204"></script>
+  <script src="/admin.js?v=20261204"></script>
 </body>
 
 </html>

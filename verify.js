@@ -131,8 +131,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="verified-actions-toolbar">
           <div class="actions-left">
             <button type="button" id="printVerifyBtn" class="btn-action primary">
+              <i class="fa-solid fa-file-arrow-down"></i>
+              <span>Download PDF</span>
+            </button>
+            <button type="button" id="nativePrintVerifyBtn" class="btn-action secondary">
               <i class="fa-solid fa-print"></i>
-              <span>Print / Save PDF</span>
+              <span>Print</span>
             </button>
             <button type="button" id="copyVerifyLinkBtn" class="btn-action secondary">
               <i class="fa-solid fa-link"></i>
@@ -152,9 +156,21 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
 
     // Wire action buttons
-    document.getElementById('printVerifyBtn').addEventListener('click', () => {
-      window.print();
+    const printVerifyBtn = document.getElementById('printVerifyBtn');
+    printVerifyBtn.addEventListener('click', () => {
+      if (typeof window.downloadOfficialCertificatePDF === 'function') {
+        window.downloadOfficialCertificatePDF(printVerifyBtn, cert.studentId);
+      } else {
+        window.print();
+      }
     });
+
+    const nativePrintBtn = document.getElementById('nativePrintVerifyBtn');
+    if (nativePrintBtn) {
+      nativePrintBtn.addEventListener('click', () => {
+        window.print();
+      });
+    }
 
     document.getElementById('copyVerifyLinkBtn').addEventListener('click', () => {
       navigator.clipboard.writeText(verificationUrl).then(() => {

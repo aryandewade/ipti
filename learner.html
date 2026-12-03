@@ -4,10 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IPTI Learner Portal • Student Desk & Fees Ledger</title>
+  <title>IPTI Learner Portal • Student Desk &amp; Fees Ledger</title>
   <meta name="description"
     content="IPTI Student Portal: Login with your unique student ID to view enrolled programs, fee receipts, payment status, and certificate qualification.">
-  <link rel="icon" type="image/png" href="assets/ipti-favicon.png">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ipti.engiplex.in/learner">
+  <meta property="og:site_name" content="IPTI">
+  <link rel="icon" type="image/png" href="/assets/ipti-favicon.png">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,8 +22,8 @@
   <!-- FontAwesome 6 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <link rel="stylesheet" href="/learner.css">
-  <link rel="stylesheet" href="/certificate.css">
+  <link rel="stylesheet" href="/learner.css?v=20261204">
+  <link rel="stylesheet" href="/certificate.css?v=20261204">
   <style id="learnerDynamicPrintPage"></style>
 </head>
 
@@ -387,8 +390,8 @@
           <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary);">Official Digital Credential</h3>
         </div>
         <div style="display: flex; gap: 10px;">
-          <button type="button" id="printDiplomaBtn" class="btn-print"><i class="fa-solid fa-print"></i> Print / Save
-            PDF</button>
+          <button type="button" id="printDiplomaBtn" class="btn-print"><i class="fa-solid fa-file-arrow-down"></i> Download PDF</button>
+          <button type="button" id="nativePrintDiplomaBtn" class="btn-print" style="background: #ffffff; color: var(--primary); border: 1px solid var(--border-medium);"><i class="fa-solid fa-print"></i> Print</button>
           <button class="modal-close static" id="closeDiplomaModalBtn">&times;</button>
         </div>
       </div>
@@ -616,9 +619,9 @@
     </div>
   </div>
 
-  <script src="/config.js"></script>
-  <script src="/certificate.js"></script>
-  <script src="/learner.js"></script>
+  <script src="/config.js?v=20261204"></script>
+  <script src="/certificate.js?v=20261204"></script>
+  <script src="/learner.js?v=20261204"></script>
 </body>
 
 </html>

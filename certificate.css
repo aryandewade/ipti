@@ -52,7 +52,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 52px 18px;
+  padding: 24px 62px 26px;
   text-align: center;
   position: relative;
   box-sizing: border-box;
@@ -87,8 +87,8 @@
 
 .official-cert-corner {
   position: absolute;
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   pointer-events: none;
   z-index: 0;
 }
@@ -209,7 +209,7 @@
 /* Date & 10-Digit Reference ID Side-by-Side Row + Horizontal Footer */
 .official-cert-bottom {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .official-cert-meta-row {
@@ -217,8 +217,8 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  padding: 6px 0 10px;
-  margin-bottom: 10px;
+  padding: 7px 0 9px;
+  margin-bottom: 24px;
   border-top: 1px solid rgba(197, 160, 89, 0.35);
   border-bottom: 1px solid rgba(197, 160, 89, 0.25);
   font-size: 0.82rem;
@@ -262,7 +262,7 @@
 .official-cert-footer {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: end;
+  align-items: center;
   gap: 18px;
   width: 100%;
 }
@@ -274,44 +274,27 @@
   text-align: left;
 }
 
-.official-cert-verified-pill {
-  display: inline-flex;
+.official-cert-qr-wrap {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 8px 16px;
-  background: rgba(15, 67, 50, 0.06);
-  border: 1px solid rgba(15, 67, 50, 0.18);
-  border-radius: 10px;
-  box-shadow: 0 3px 10px rgba(15, 67, 50, 0.06);
 }
 
-.official-cert-verified-pill img {
-  width: 34px;
-  height: 34px;
+.official-cert-qr-img {
+  width: 72px;
+  height: 72px;
   object-fit: contain;
-  border-radius: 50%;
+  display: block;
   mix-blend-mode: multiply;
 }
 
-.official-cert-verified-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.official-cert-verified-text strong {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #0F4332;
-}
-
-.official-cert-verified-text span {
-  font-size: 0.62rem;
+.official-cert-qr-label {
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #8C6D37;
-  margin-top: 2px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #475569;
+  margin-top: 3px;
 }
 
 .official-cert-footer-center {
@@ -321,53 +304,32 @@
   justify-content: center;
 }
 
-.official-cert-seal {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  border: 2px dashed #C5A059;
-  background: rgba(197, 160, 89, 0.07);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #8C6D37;
-  font-size: 0.54rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 1.25;
-}
-
-.official-cert-seal i {
-  font-size: 1.25rem;
-  color: #C5A059;
-  margin-bottom: 2px;
+.official-cert-seal-img {
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 8px rgba(15, 67, 50, 0.16));
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
 }
 
 .official-cert-footer-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  justify-content: center;
   text-align: right;
 }
 
-.official-cert-sign-script {
-  font-family: 'Brush Script MT', Georgia, serif;
-  font-style: italic;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0F4332;
-  margin-bottom: 2px;
-}
-
-.official-cert-sign-line {
-  font-family: Georgia, serif;
-  font-size: 0.94rem;
+.official-cert-verified-badge {
+  color: #059669;
   font-weight: 800;
-  color: #0F4332;
-  border-top: 1.5px solid #0F4332;
-  padding-top: 4px;
-  min-width: 190px;
+  font-size: 0.96rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
 }
 
 .official-cert-sign-role {
@@ -422,11 +384,11 @@
 /* Strictly Lock A4 Landscape & Horizontal Footer When Printing / Saving PDF */
 @media print {
   .official-cert-sheet {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 194mm !important;
+    width: calc(100% - 12mm) !important;
+    max-width: calc(100% - 12mm) !important;
+    height: 198mm !important;
     aspect-ratio: 297 / 210 !important;
-    margin: 0 auto !important;
+    margin: 6mm auto !important;
     box-shadow: none !important;
     border-radius: 6px !important;
     page-break-inside: avoid !important;
@@ -434,13 +396,18 @@
   }
 
   .official-cert-inner {
-    padding: 14px 40px 12px !important;
+    padding: 18px 56px 22px !important;
   }
 
   .official-cert-logo-circle {
     width: 102px !important;
     height: 102px !important;
     padding: 0 !important;
+  }
+
+  .official-cert-seal-img {
+    width: 88px !important;
+    height: 88px !important;
   }
 
   .official-cert-title {
@@ -457,7 +424,7 @@
     align-items: center !important;
     width: 100% !important;
     padding: 6px 0 8px !important;
-    margin-bottom: 8px !important;
+    margin-bottom: 20px !important;
   }
 
   .official-cert-meta-item.meta-left {
@@ -475,9 +442,14 @@
   .official-cert-footer {
     display: grid !important;
     grid-template-columns: 1fr auto 1fr !important;
-    align-items: end !important;
+    align-items: center !important;
     gap: 16px !important;
     width: 100% !important;
+  }
+
+  .official-cert-qr-img {
+    width: 68px !important;
+    height: 68px !important;
   }
 
   .official-cert-footer-left {
@@ -489,4 +461,25 @@
     align-items: flex-end !important;
     text-align: right !important;
   }
+}
+
+/* Top-level @page suppression so browser print headers/footers (date, URL, title) never print */
+@page {
+  size: A4 landscape;
+  margin: 0;
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
+
+.official-cert-sheet.cert-pdf-exporting {
+  width: 1122px !important;
+  max-width: 1122px !important;
+  height: 794px !important;
+  aspect-ratio: 297 / 210 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }

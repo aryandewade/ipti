@@ -1317,11 +1317,18 @@ body {
 /* ==========================================================================
    PRINT STYLES FOR OFFICIAL VERIFICATION PRINTOUT (SINGLE-PAGE GUARANTEE)
    ========================================================================== */
+@page {
+  size: A4 landscape;
+  margin: 0;
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
+
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 6mm;
-  }
 
   /* Force exact color reproduction for crest, gold borders, stamps, and badges */
   *, *::before, *::after {

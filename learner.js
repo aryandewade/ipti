@@ -527,10 +527,11 @@ function setLearnerPrintPageRule(mode) {
     styleEl.id = 'learnerDynamicPrintPage';
     document.head.appendChild(styleEl);
   }
+  const marginBoxHide = '@top-left{content:none;}@top-center{content:none;}@top-right{content:none;}@bottom-left{content:none;}@bottom-center{content:none;}@bottom-right{content:none;}';
   if (mode === 'receipt') {
-    styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+    styleEl.textContent = `@page { size: A4 portrait; margin: 0; ${marginBoxHide} }`;
   } else {
-    styleEl.textContent = '@page { size: A4 landscape; margin: 6mm; }';
+    styleEl.textContent = `@page { size: A4 landscape; margin: 0; ${marginBoxHide} }`;
   }
 }
 
@@ -538,6 +539,7 @@ function initDiplomaModal() {
   const modal = document.getElementById('learnerDiplomaModal');
   const closeBtn = document.getElementById('closeDiplomaModalBtn');
   const printBtn = document.getElementById('printDiplomaBtn');
+  const nativePrintBtn = document.getElementById('nativePrintDiplomaBtn');
 
   if (closeBtn) {
     closeBtn.addEventListener('click', () => {
@@ -548,6 +550,19 @@ function initDiplomaModal() {
 
   if (printBtn) {
     printBtn.addEventListener('click', () => {
+      if (typeof window.downloadOfficialCertificatePDF === 'function') {
+        window.downloadOfficialCertificatePDF(printBtn, currentStudentData?.studentId);
+      } else {
+        setLearnerPrintPageRule('certificate');
+        document.body.classList.remove('printing-receipt');
+        document.body.classList.add('printing-diploma');
+        window.print();
+      }
+    });
+  }
+
+  if (nativePrintBtn) {
+    nativePrintBtn.addEventListener('click', () => {
       setLearnerPrintPageRule('certificate');
       document.body.classList.remove('printing-receipt');
       document.body.classList.add('printing-diploma');

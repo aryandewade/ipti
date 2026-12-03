@@ -1760,8 +1760,21 @@ function initCertificateManagement() {
     });
   }
 
+  let currentPreviewStudentId = '';
+  const nativePrintCertBtn = document.getElementById('nativePrintCertBtn');
+
   if (printBtn) {
     printBtn.addEventListener('click', () => {
+      if (typeof window.downloadOfficialCertificatePDF === 'function') {
+        window.downloadOfficialCertificatePDF(printBtn, currentPreviewStudentId);
+      } else {
+        window.print();
+      }
+    });
+  }
+
+  if (nativePrintCertBtn) {
+    nativePrintCertBtn.addEventListener('click', () => {
       window.print();
     });
   }
@@ -1771,6 +1784,7 @@ function initCertificateManagement() {
     const previewContainer = document.getElementById('diplomaPrintArea');
     if (!cert || !previewModal || !previewContainer) return;
 
+    currentPreviewStudentId = cert.studentId || '';
     if (typeof window.renderOfficialCertificateHTML === 'function') {
       previewContainer.innerHTML = window.renderOfficialCertificateHTML(cert);
     }
